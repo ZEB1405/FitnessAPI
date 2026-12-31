@@ -1,6 +1,39 @@
 @FitnessApi_HostAddress = http://localhost:5016
+# The id used by the last two requests, which retrieve and delete one entry.
+# 1 is correct for the first run on a new database. The delete request then removes
+# that entry, and SQLite does not reuse its id here, so the next entry gets a new one.
+# To run the requests again, send the create request first, set this to the id it
+# returns, then send the others. Otherwise the last two requests return 404.
+@entryId = 1
 
-GET {{FitnessApi_HostAddress}}/weatherforecast/
+### Create a weight entry. recordedAt must include a UTC offset and cannot be in the future.
+POST {{FitnessApi_HostAddress}}/api/WeightEntries
+Content-Type: application/json
 Accept: application/json
+
+{
+  "weight": 93.4,
+  "recordedAt": "2026-09-19T08:00:00+02:00",
+  "notes": "Morning weigh-in"
+}
+
+### Retrieve all weight entries
+GET {{FitnessApi_HostAddress}}/api/WeightEntries
+Accept: application/json
+
+### Retrieve all weight entries, oldest first
+GET {{FitnessApi_HostAddress}}/api/WeightEntries?sort=asc
+Accept: application/json
+
+### Retrieve all weight entries, newest first
+GET {{FitnessApi_HostAddress}}/api/WeightEntries?sort=desc
+Accept: application/json
+
+### Retrieve one weight entry
+GET {{FitnessApi_HostAddress}}/api/WeightEntries/{{entryId}}
+Accept: application/json
+
+### Delete a weight entry
+DELETE {{FitnessApi_HostAddress}}/api/WeightEntries/{{entryId}}
 
 ###
