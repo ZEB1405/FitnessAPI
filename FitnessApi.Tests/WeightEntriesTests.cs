@@ -124,9 +124,21 @@ public sealed class WeightEntriesTests : IDisposable
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(600)]
+    public async Task Create_WithWeightAtLimit_ReturnsCreated(int weight)
+    {
+        var response = await Post(new { weight, recordedAt = "2026-09-19T08:00:00Z" });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory]
     [InlineData(0)]
+    [InlineData(0.99)]
+    [InlineData(600.01)]
     [InlineData(601)]
-    public async Task Create_WithWeightOutOfRange_ReturnsBadRequest(int weight)
+    public async Task Create_WithWeightOutOfRange_ReturnsBadRequest(double weight)
     {
         var response = await Post(new { weight, recordedAt = "2026-09-19T08:00:00Z" });
 
