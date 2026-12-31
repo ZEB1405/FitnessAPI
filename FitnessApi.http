@@ -1,6 +1,35 @@
 @FitnessApi_HostAddress = http://localhost:5016
+# The id of an existing entry. Set it to the id returned when you create one.
+@entryId = 1
 
-GET {{FitnessApi_HostAddress}}/weatherforecast/
+### Create a weight entry. recordedAt must include a UTC offset and cannot be in the future.
+POST {{FitnessApi_HostAddress}}/api/WeightEntries
+Content-Type: application/json
 Accept: application/json
+
+{
+  "weight": 93.4,
+  "recordedAt": "2026-09-19T08:00:00+02:00",
+  "notes": "Morning weigh-in"
+}
+
+### Retrieve all weight entries
+GET {{FitnessApi_HostAddress}}/api/WeightEntries
+Accept: application/json
+
+### Retrieve all weight entries, oldest first
+GET {{FitnessApi_HostAddress}}/api/WeightEntries?sort=asc
+Accept: application/json
+
+### Retrieve all weight entries, newest first
+GET {{FitnessApi_HostAddress}}/api/WeightEntries?sort=desc
+Accept: application/json
+
+### Retrieve one weight entry
+GET {{FitnessApi_HostAddress}}/api/WeightEntries/{{entryId}}
+Accept: application/json
+
+### Delete a weight entry
+DELETE {{FitnessApi_HostAddress}}/api/WeightEntries/{{entryId}}
 
 ###

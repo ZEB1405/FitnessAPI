@@ -40,7 +40,15 @@ The project uses ASP.NET Core Controllers, Entity Framework Core, and SQLite for
 ### Prerequisites
 
 * .NET 10 SDK
-* .NET Entity Framework Core CLI tools
+* .NET Entity Framework Core CLI tools (`dotnet-ef`)
+
+If `dotnet ef --version` does not print a version, install the tools:
+
+```bash
+dotnet tool install --global dotnet-ef --version "10.*"
+```
+
+If `dotnet ef` is still not found afterwards, open a new terminal. If that does not help, add the .NET tools directory to your `PATH`: `~/.dotnet/tools` on Linux and macOS, or `%USERPROFILE%\.dotnet\tools` on Windows.
 
 ### Run the project
 
@@ -48,7 +56,7 @@ Clone the repository and navigate to the project directory:
 
 ```bash
 git clone https://github.com/ZEB1405/FitnessAPI
-cd FitnessApi
+cd FitnessAPI
 ```
 
 Restore the dependencies:
@@ -184,7 +192,7 @@ dotnet test FitnessApi.Tests
 
 The tests use an in-memory SQLite database and do not touch `weighttracker.db`.
 
-The API can also be manually tested through Swagger/OpenAPI. The main scenarios are:
+The API can also be manually tested through Swagger/OpenAPI, or by sending the sample requests in `FitnessApi.http` from an editor that supports `.http` files. The main scenarios are:
 
 * Retrieve an empty collection
 * Create a valid weight entry
