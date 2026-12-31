@@ -77,6 +77,8 @@ http://localhost:<port>/swagger
 
 The port may differ depending on the local development environment.
 
+Swagger is only available when `ASPNETCORE_ENVIRONMENT` is `Development`, which `dotnet run` sets by default.
+
 ## Database
 
 The application uses SQLite with Entity Framework Core.
@@ -98,6 +100,16 @@ Then apply it with:
 ```bash
 dotnet ef database update
 ```
+
+### Database location
+
+By default the database is `weighttracker.db` in the directory the application is started from. To use another location, set the `WeightTracker` connection string, for example with an environment variable:
+
+```bash
+export ConnectionStrings__WeightTracker="Data Source=/var/lib/fitnessapi/weighttracker.db"
+```
+
+The directory must already exist. `dotnet ef database update` uses the same setting.
 
 ## API Endpoints
 
