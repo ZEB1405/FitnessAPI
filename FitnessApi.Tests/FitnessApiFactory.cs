@@ -33,6 +33,23 @@ public class FitnessApiFactory : WebApplicationFactory<Program>
         });
     }
 
+    /// <summary>
+    /// Reads the raw RecordedAt text from SQLite, bypassing EF Core and its value conversion.
+    /// </summary>
+    public List<string> ReadStoredRecordedAt()
+    {
+        using var command = _connection.CreateCommand();
+        command.CommandText = "SELECT RecordedAt FROM WeightEntries ORDER BY Id";
+        using var reader = command.ExecuteReader();
+
+        var values = new List<string>();
+        while (reader.Read())
+        {
+            values.Add(reader.GetString(0));
+        }
+        return values;
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);

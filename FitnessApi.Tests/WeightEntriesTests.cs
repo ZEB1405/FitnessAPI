@@ -86,10 +86,23 @@ public sealed class WeightEntriesTests : IDisposable
         await AssertValidationError(future, "RecordedAt");
     }
 
-    [Fact]
-    public async Task Create_WithoutOffset_ReturnsBadRequest()
+    [Theory]
+    [InlineData("2026-09-19T08:00:00Z", "2026-09-19 08:00:00")]
+    [InlineData("2026-09-19T08:00:00+02:00", "2026-09-19 06:00:00")]
+    [InlineData("2026-09-19T20:00:00-05:00", "2026-09-20 01:00:00")]
+    public async Task Create_StoresRecordedAtInUtc(string sent, string expectedStored)
     {
-        var response = await Post(new { weight = 80, recordedAt = "2026-09-19T08:00:00" });
+        await Post(new { weight = 80, recordedAt = sent });
+
+        Assert.Equal(expectedStored, Assert.Single(_factory.ReadStoredRecordedAt()));
+    }
+
+    [Theory]
+    [InlineData("2026-09-19T08:00:00")]
+    [InlineData("2026-09-19")]
+    public async Task Create_WithoutOffset_ReturnsBadRequest(string recordedAt)
+    {
+        var response = await Post(new { weight = 80, recordedAt });
 
         await AssertValidationError(response, "RecordedAt");
     }
@@ -98,6 +111,14 @@ public sealed class WeightEntriesTests : IDisposable
     public async Task Create_WithoutRecordedAt_ReturnsBadRequest()
     {
         var response = await Post(new { weight = 80 });
+
+        await AssertValidationError(response, "RecordedAt");
+    }
+
+    [Fact]
+    public async Task Create_WithNullRecordedAt_ReturnsBadRequest()
+    {
+        var response = await Post(new { weight = 80, recordedAt = (string?)null });
 
         await AssertValidationError(response, "RecordedAt");
     }
