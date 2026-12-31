@@ -42,13 +42,40 @@ The project uses ASP.NET Core Controllers, Entity Framework Core, and SQLite for
 * .NET 10 SDK
 * .NET Entity Framework Core CLI tools (`dotnet-ef`)
 
+#### Arch Linux and CachyOS
+
+```bash
+sudo pacman -S dotnet-sdk-10.0 aspnet-runtime-10.0
+```
+
+Use the versioned packages: the plain `dotnet-sdk` package follows the newest .NET release, which is no longer .NET 10. The ASP.NET Core runtime is a separate package, and `dotnet run` needs it.
+
+These package names come from the Arch Linux package listings. They have not been tested on Arch Linux or CachyOS; CachyOS is Arch-based and is expected to work the same way. The other setup commands in this README were tested on Ubuntu 24.04.
+
+#### Entity Framework Core CLI tools
+
 If `dotnet ef --version` does not print a version, install the tools:
 
 ```bash
 dotnet tool install --global dotnet-ef --version "10.*"
 ```
 
-If `dotnet ef` is still not found afterwards, open a new terminal. If that does not help, add the .NET tools directory to your `PATH`: `~/.dotnet/tools` on Linux and macOS, or `%USERPROFILE%\.dotnet\tools` on Windows.
+If `dotnet ef` is still not found afterwards, open a new terminal. If that does not help, add the .NET tools directory to your `PATH`.
+
+On Linux with Bash:
+
+```bash
+echo 'export PATH="$PATH:$HOME/.dotnet/tools"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+On Linux with fish:
+
+```fish
+fish_add_path ~/.dotnet/tools
+```
+
+The directory is also `~/.dotnet/tools` on macOS, and `%USERPROFILE%\.dotnet\tools` on Windows.
 
 ### Run the project
 
@@ -193,6 +220,58 @@ Known client errors, such as invalid input or requesting a weight entry that doe
 | 400         | Invalid request or input         |
 | 404         | Requested resource was not found |
 | 500         | Unexpected server error          |
+
+### Error responses
+
+Except for an invalid `sort` value, the errors below are returned as `application/problem+json`. The examples leave out the `type` and `traceId` fields.
+
+**Validation error:** `400`, for example when `weight` is `0`.
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Weight": ["Weight must be between 1 and 600."]
+  }
+}
+```
+
+**Missing or invalid timestamp:** `400` in the same format. The message under `errors` depends on the problem:
+
+| `recordedAt`                      | Key            | Message                                                              |
+| --------------------------------- | -------------- | -------------------------------------------------------------------- |
+| Missing                           | `RecordedAt`   | `The RecordedAt field is required.`                                  |
+| No offset (`2026-09-19T08:00:00`) | `RecordedAt`   | `RecordedAt must include a UTC offset, for example 'Z' or '+02:00'.` |
+| In the future                     | `RecordedAt`   | `RecordedAt cannot be in the future.`                                |
+| Not a timestamp (`nope`)          | `$.recordedAt` | Starts with `The JSON value could not be converted`                  |
+
+**Nonexistent ID:** `404`, for example `GET` or `DELETE /api/WeightEntries/999`.
+
+```json
+{
+  "title": "Not Found",
+  "status": 404
+}
+```
+
+**Non-numeric ID:** `400`, for example `GET /api/WeightEntries/abc`.
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "id": ["The value 'abc' is not valid."]
+  }
+}
+```
+
+**Invalid sort parameter:** `400` as plain text (`text/plain`), for example `GET /api/WeightEntries?sort=sideways`.
+
+```text
+Invalid sort parameter. Use 'asc' or 'desc'.
+```
 
 ## Testing
 
