@@ -133,7 +133,7 @@ Unsupported values return `400 Bad Request`.
 ```json
 {
   "weight": 93.4,
-  "recordedAt": "2026-09-19T08:00:00",
+  "recordedAt": "2026-09-19T08:00:00+02:00",
   "notes": "Morning weigh-in"
 }
 ```
@@ -144,13 +144,14 @@ A successful request returns:
 201 Created
 ```
 
-The response contains the newly created weight entry and a link to retrieve it by ID.
+The response contains the newly created weight entry, and the `Location` header links to it. The server assigns the `id`; any `id` in the request is ignored.
+
+Times are stored and returned in UTC, so the example above returns `"recordedAt": "2026-09-19T06:00:00Z"`.
 
 ## Validation
 
-Weight entries validate the `weight` property using data annotations.
-
-Weight must be between `1` and `600`.
+* `weight` must be between `1` and `600`.
+* `recordedAt` is required, must include a UTC offset (such as `Z` or `+02:00`), and cannot be in the future.
 
 Invalid input returns:
 
@@ -175,9 +176,15 @@ Known client errors, such as invalid input or requesting a weight entry that doe
 
 ## Testing
 
-The API can be manually tested through Swagger/OpenAPI.
+Run the automated tests from the project directory:
 
-The following scenarios should be tested:
+```bash
+dotnet test FitnessApi.Tests
+```
+
+The tests use an in-memory SQLite database and do not touch `weighttracker.db`.
+
+The API can also be manually tested through Swagger/OpenAPI. The main scenarios are:
 
 * Retrieve an empty collection
 * Create a valid weight entry
