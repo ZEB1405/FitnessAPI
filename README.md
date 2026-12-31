@@ -106,6 +106,7 @@ dotnet ef database update
 | GET    | `/api/WeightEntries`      | Retrieve all weight entries      |
 | GET    | `/api/WeightEntries/{id}` | Retrieve a specific weight entry |
 | POST   | `/api/WeightEntries`      | Create a new weight entry        |
+| PUT    | `/api/WeightEntries/{id}` | Update an existing weight entry  |
 | DELETE | `/api/WeightEntries/{id}` | Delete a weight entry            |
 
 ### Sorting
@@ -147,6 +148,12 @@ A successful request returns:
 The response contains the newly created weight entry, and the `Location` header links to it. The server assigns the `id`; any `id` in the request is ignored.
 
 Times are stored and returned in UTC, so the example above returns `"recordedAt": "2026-09-19T06:00:00Z"`.
+
+## Updating an Entry
+
+`PUT /api/WeightEntries/{id}` takes the same body as the POST request and returns `200 OK` with the updated entry.
+
+It replaces the whole entry, so leaving out `notes` clears them. The entry is chosen by the `id` in the URL and its `id` never changes; any `id` in the request body is ignored. An unknown `id` returns `404 Not Found` and does not create an entry.
 
 ## Validation
 

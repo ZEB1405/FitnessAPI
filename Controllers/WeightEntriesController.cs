@@ -72,18 +72,8 @@ public class WeightEntriesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<WeightEntry>> CreateWeightEntry(CreateWeightEntryRequest request)
     {
-        // [Required] guarantees a value here. Without an offset the instant is ambiguous.
-        var recordedAt = request.RecordedAt!.Value;
-        if (recordedAt.Kind == DateTimeKind.Unspecified)
+        if (!TryGetUtcRecordedAt(request, out var recordedAt))
         {
-            ModelState.AddModelError(nameof(request.RecordedAt), "RecordedAt must include a UTC offset, for example 'Z' or '+02:00'.");
-            return ValidationProblem(ModelState);
-        }
-
-        recordedAt = recordedAt.ToUniversalTime();
-        if (recordedAt > DateTime.UtcNow)
-        {
-            ModelState.AddModelError(nameof(request.RecordedAt), "RecordedAt cannot be in the future.");
             return ValidationProblem(ModelState);
         }
 
@@ -97,6 +87,36 @@ public class WeightEntriesController : ControllerBase
         _context.WeightEntries.Add(weightEntry);
         await _context.SaveChangesAsync();
         return CreatedAtAction(nameof(GetWeightEntry), new { id = weightEntry.Id}, weightEntry);
+    }
+
+    /// <summary>
+    /// Replaces the weight, time and notes of an existing weight entry. The ID cannot be changed.
+    /// </summary>
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<WeightEntry>> UpdateWeightEntry(int id, UpdateWeightEntryRequest request)
+    {
+        if (!TryGetUtcRecordedAt(request, out var recordedAt))
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        var weightEntry = await _context.WeightEntries.FindAsync(id);
+
+        if (weightEntry is null)
+        {
+            return NotFound();
+        }
+
+        weightEntry.Weight = request.Weight;
+        weightEntry.RecordedAt = recordedAt;
+        weightEntry.Notes = request.Notes;
+
+        await _context.SaveChangesAsync();
+        return Ok(weightEntry);
     }
 
     /// <summary>
@@ -120,6 +140,29 @@ public class WeightEntriesController : ControllerBase
 
         return NoContent();
 
+    }
+
+    /// <summary>
+    /// Converts the requested time to UTC, or adds a model error and returns false if it is not allowed.
+    /// </summary>
+    private bool TryGetUtcRecordedAt(CreateWeightEntryRequest request, out DateTime recordedAt)
+    {
+        // [Required] guarantees a value here. Without an offset the instant is ambiguous.
+        recordedAt = request.RecordedAt!.Value;
+        if (recordedAt.Kind == DateTimeKind.Unspecified)
+        {
+            ModelState.AddModelError(nameof(request.RecordedAt), "RecordedAt must include a UTC offset, for example 'Z' or '+02:00'.");
+            return false;
+        }
+
+        recordedAt = recordedAt.ToUniversalTime();
+        if (recordedAt > DateTime.UtcNow)
+        {
+            ModelState.AddModelError(nameof(request.RecordedAt), "RecordedAt cannot be in the future.");
+            return false;
+        }
+
+        return true;
     }
 }
     
