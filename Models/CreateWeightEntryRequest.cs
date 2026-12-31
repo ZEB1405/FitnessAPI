@@ -7,7 +7,8 @@ namespace FitnessApi.Models;
 /// </summary>
 public class CreateWeightEntryRequest
 {
-    [Range(1, 600, ErrorMessage = "Weight must be between 1 and 600.")]
+    // The int overload of Range rounds the weight before comparing it, so 600.5 would pass.
+    [Range(typeof(decimal), "1", "600", ErrorMessage = "Weight must be between 1 and 600.")]
     public decimal Weight { get; set; }
 
     /// <summary>
