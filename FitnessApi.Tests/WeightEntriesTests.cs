@@ -125,16 +125,27 @@ public sealed class WeightEntriesTests : IDisposable
 
     [Theory]
     [InlineData(1)]
+    [InlineData(1.5)]
     [InlineData(600)]
-    public async Task Create_WithWeightAtLimit_ReturnsCreated(int weight)
+    public async Task Create_WithWeightInRange_ReturnsCreated(double weight)
     {
         var response = await Post(new { weight, recordedAt = "2026-09-19T08:00:00Z" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Create_SavesWeightWithoutRounding()
+    {
+        var response = await Post(new { weight = 599.123456789m, recordedAt = "2026-09-19T08:00:00Z" });
+
+        var read = await GetJson(response.Headers.Location!.ToString());
+        Assert.Equal(599.123456789m, read.GetProperty("weight").GetDecimal());
+    }
+
     [Theory]
     [InlineData(0)]
+    [InlineData(0.5)]
     [InlineData(0.99)]
     [InlineData(600.01)]
     [InlineData(601)]
